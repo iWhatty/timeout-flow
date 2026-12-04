@@ -71,19 +71,22 @@ export function waitFor(condition, { interval = '250ms', timeout, immediate = fa
     if (immediate) check();
     else poller = setTimeout(check, intervalMs);
 
-    if (timeoutMs != null) {
+    if (!done && timeoutMs != null) {
       deadline = setTimeout(() => {
         if (!pending) {
-          // Final check at the deadline (sync results only).
-          let value;
           try {
-            value = condition();
+            // A synchronous truthy result can still succeed at the deadline.
+            const value = condition();
+            if (value) {
+              if (typeof value.then !== 'function') {
+                finish(resolve, value);
+                return;
+              }
+              // The timeout still wins. Observe any rejection from the final probe.
+              Promise.resolve(value).catch(() => {});
+            }
           } catch (err) {
             finish(reject, err);
-            return;
-          }
-          if (value && typeof value.then !== 'function') {
-            finish(resolve, value);
             return;
           }
         }

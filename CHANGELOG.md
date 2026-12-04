@@ -2,10 +2,12 @@
 
 What changed for people using the package, per release. Entries before 0.0.20 were reconstructed from git history.
 
-## Unreleased
+## 0.1.0
 
 - Fix: `after()` and flow steps retain their callbacks after pause/resume.
 - Fix: `everyRaf()` stops scheduling frames after completion, cancellation, abort, or pause inside a callback.
+- Fix: `waitFor()` checks a predicate that throws immediately only once.
+- Fix: a rejected final async `waitFor()` probe at the deadline is handled while the caller receives `TimeoutError`.
 
 ## 0.0.20 — 2026-10-08
 
