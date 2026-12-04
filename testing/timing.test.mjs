@@ -537,11 +537,30 @@ describe('waitFor', () => {
     await assert.rejects(p, { name: 'AbortError' });
   });
 
-  test('a throwing condition rejects with that error', async () => {
+  test('a throwing immediate condition rejects once and cancels the deadline', async (t) => {
+    useFakeTimers(t);
+    let checks = 0;
     await assert.rejects(
-      waitFor(() => { throw new Error('bad selector'); }, { immediate: true }),
+      waitFor(() => {
+        checks++;
+        throw new Error('bad selector');
+      }, { immediate: true, timeout: 20 }),
       { message: 'bad selector' }
     );
+
+    await advance(t, 20, 20);
+    assert.equal(checks, 1);
+  });
+
+  test('an async rejection at the deadline leaves the timeout as the result', async (t) => {
+    useFakeTimers(t);
+    const w = track(waitFor(async () => {
+      throw new Error('late probe failed');
+    }, { interval: 50, timeout: 20 }));
+
+    await advance(t, 20, 20);
+    assert.equal(w.settled, true);
+    assert.equal(w.error.name, 'TimeoutError');
   });
 });
 

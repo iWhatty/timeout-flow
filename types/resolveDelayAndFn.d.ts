@@ -21,5 +21,4 @@ export function resolveDelayFnOptions<O extends Record<string, any>>(a: Function
     delay: number;
     options: O;
 };
-
-export const isPlainOptions: (v: any) => boolean;
+export function isPlainOptions(v: any): boolean;
