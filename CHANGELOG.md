@@ -2,7 +2,7 @@
 
 What changed for people using the package, per release. Entries before 0.0.20 were reconstructed from git history.
 
-## Unreleased
+## 0.1.1 — 2026-12-12
 
 - TypeScript now resolves declarations for all package subpaths, including `timeout-flow/raf` and `timeout-flow/min`.
 
