@@ -2,7 +2,8 @@
 
 [![npm](https://badgen.net/npm/v/timeout-flow)](https://www.npmjs.com/package/timeout-flow)
 [![downloads](https://badgen.net/npm/dm/timeout-flow)](https://www.npmjs.com/package/timeout-flow)
-[![license](https://badgen.net/static/license/AGPL-3.0%20%2B%20terms/blue)](https://github.com/iWhatty/timeout-flow/blob/main/LICENSE)
+[![bundle size](https://deno.bundlejs.com/?q=timeout-flow&badge)](https://bundlejs.com/?q=timeout-flow)
+[![license: source-available](https://badgen.net/static/license/source-available/blue)](https://github.com/iWhatty/timeout-flow/blob/main/LICENSE)
 [![stars](https://badgen.net/github/stars/iWhatty/timeout-flow)](https://github.com/iWhatty/timeout-flow)
 [![types](https://badgen.net/npm/types/timeout-flow)](https://www.npmjs.com/package/timeout-flow)
 
@@ -472,4 +473,7 @@ timeout-flow is not just a wrapper around timers, it's a composable toolkit for 
 
 ## License
 
-Licensed under AGPL-3.0 with WATT3D Additional Terms. See [LICENSE](./LICENSE) and [ADDITIONAL_TERMS.md](./ADDITIONAL_TERMS.md). Commercial AI/model-training use requires compliance with those terms or a separate WATT3D license. © WATT3D.
+Source-available under the WATT3D Source License (AGPL-3.0 with Additional Terms).
+See [LICENSE](https://github.com/iWhatty/timeout-flow/blob/main/LICENSE) and
+[ADDITIONAL_TERMS.md](https://github.com/iWhatty/timeout-flow/blob/main/ADDITIONAL_TERMS.md)
+for the full terms. © WATT3D.
