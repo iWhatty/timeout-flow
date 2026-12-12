@@ -42,17 +42,50 @@
       "require": "./dist/timeout-flow.min.js",
       "default": "./src/index.js"
     },
-    "./after":          "./src/after.js",
-    "./every":          "./src/every.js",
-    "./debounce":       "./src/debounce.js",
-    "./throttle":       "./src/throttle.js",
-    "./sleep":          "./src/sleep.js",
-    "./retry":          "./src/retry.js",
-    "./wait-for":       "./src/waitFor.js",
-    "./flow":           "./src/TimeoutFlow.js",
-    "./parse-duration": "./src/parseDuration.js",
-    "./raf":            "./src/raf/index.js",
-    "./min":            "./dist/timeout-flow.min.js"
+    "./after": {
+      "types": "./types/after.d.ts",
+      "default": "./src/after.js"
+    },
+    "./every": {
+      "types": "./types/every.d.ts",
+      "default": "./src/every.js"
+    },
+    "./debounce": {
+      "types": "./types/debounce.d.ts",
+      "default": "./src/debounce.js"
+    },
+    "./throttle": {
+      "types": "./types/throttle.d.ts",
+      "default": "./src/throttle.js"
+    },
+    "./sleep": {
+      "types": "./types/sleep.d.ts",
+      "default": "./src/sleep.js"
+    },
+    "./retry": {
+      "types": "./types/retry.d.ts",
+      "default": "./src/retry.js"
+    },
+    "./wait-for": {
+      "types": "./types/waitFor.d.ts",
+      "default": "./src/waitFor.js"
+    },
+    "./flow": {
+      "types": "./types/TimeoutFlow.d.ts",
+      "default": "./src/TimeoutFlow.js"
+    },
+    "./parse-duration": {
+      "types": "./types/parseDuration.d.ts",
+      "default": "./src/parseDuration.js"
+    },
+    "./raf": {
+      "types": "./types/raf/index.d.ts",
+      "default": "./src/raf/index.js"
+    },
+    "./min": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/timeout-flow.min.js"
+    }
   },
   "files": [
     "dist",
@@ -64,13 +97,14 @@
   "types": "./types/index.d.ts",
   "scripts": {
     "dev": "serve testing",
-    "test": "node --test testing/*.test.mjs && npm run build && npm run test:node",
+    "test": "node --test testing/*.test.mjs && npm run build && npm run test:node && npm run test:types",
     "test:unit": "node --test testing/*.test.mjs",
     "test:node": "node testing/node-harness.mjs",
+    "test:types": "tsc -p testing/tsconfig.json && tsc -p testing/tsconfig.json --module ESNext --moduleResolution Bundler",
     "build": "node build.js",
     "types": "tsc",
     "prepub": "npm run build && npm run types",
-    "prepublishOnly": "npm test && npm run types"
+    "prepublishOnly": "npm run types && npm test"
   },
   "devDependencies": {
     "esbuild": "^0.25.3",

@@ -6,6 +6,16 @@ import {
   afterRaf, everyRaf, debounceRaf, throttleRaf, waitForRaf,
 } from '../src/index.js';
 
+test('public timer subpaths reuse the root ESM functions', async () => {
+  const root = await import('timeout-flow');
+  for (const name of Object.keys(root)) {
+    const subpath = name.endsWith('Raf') ? 'raf'
+      : name.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase());
+    const entry = await import('timeout-flow/' + subpath);
+    assert.equal(entry[name], root[name], subpath);
+  }
+});
+
 function useFrames(t) {
   let id = 0;
   const pending = new Map();

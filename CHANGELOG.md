@@ -2,6 +2,10 @@
 
 What changed for people using the package, per release. Entries before 0.0.20 were reconstructed from git history.
 
+## Unreleased
+
+- TypeScript now resolves declarations for all package subpaths, including `timeout-flow/raf` and `timeout-flow/min`.
+
 ## 0.1.0
 
 - Fix: `after()` and flow steps retain their callbacks after pause/resume.
