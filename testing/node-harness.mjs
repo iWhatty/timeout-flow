@@ -1,31 +1,18 @@
 // testing/node-harness.mjs
-import { after, every, debounce, flow } from './timeout-flow.min.js';
+import assert from 'node:assert/strict';
+import * as root from 'timeout-flow';
+import * as min from 'timeout-flow/min';
+import * as built from '../dist/timeout-flow.min.js';
+
+assert.equal(min, built, 'timeout-flow/min must load the freshly built bundle');
+assert.deepEqual(Object.keys(min), Object.keys(root), 'The minified entry must expose the full API');
+const { after, every, debounce, flow } = min;
 
 const outputLines = [];
 
 function log(message) {
   console.log(message);
   outputLines.push(message);
-}
-
-function assertOutput(expectedLines) {
-  const result = outputLines.slice(0, expectedLines.length);
-  const passed = result.every((line, i) => line === expectedLines[i]);
-
-  log('---');
-  if (passed) {
-    log('✅ Assertion passed: output matches expected lines');
-    return true;
-  }
-
-  log('❌ Assertion failed: output did not match expected lines');
-  result.forEach((line, i) => {
-    const expected = expectedLines[i];
-    if (line !== expected) {
-      log(`  ✖ Line ${i + 1}: expected "${expected}" but got "${line}"`);
-    }
-  });
-  return false;
 }
 
 const expectedLines = [
@@ -51,58 +38,37 @@ const expectedLines = [
 ];
 
 // ---------- Phase 1: after ----------
-function afterDurationFirst() {
-  log('[after] duration-first');
-}
-function afterFnFirst() {
-  log('[after] fn-first');
-}
-
 function runAfterPhase(next) {
-  after('20ms', afterDurationFirst);
-  after(afterFnFirst, '25ms');
-
-  // barrier: after both should have fired
-  after('50ms', next);
+  after('20ms', () => log('[after] duration-first'));
+  after(() => {
+    log('[after] fn-first');
+    next();
+  }, '25ms');
 }
 
 // ---------- Phase 2: every ----------
-let everyA = 0;
-function everyDurationFirstTick() {
-  log(`[every] duration-first ${everyA++}`);
-}
-
-let everyB = 0;
-function everyFnFirstTick() {
-  log(`[every] fn-first ${everyB++}`);
-}
-
 function runEveryPhase(next) {
-  // duration-first every (3 ticks)
-  every('15ms', everyDurationFirstTick, { max: 3 });
-
-  // barrier for 3 ticks @15ms + slack
-  after('70ms', function runFnFirstEvery() {
-    every(everyFnFirstTick, '15ms', { max: 3 });
-
-    // barrier for second 3 ticks + slack
-    after('70ms', next);
-  });
+  let everyA = 0;
+  let everyB = 0;
+  every('15ms', () => {
+    log(`[every] duration-first ${everyA++}`);
+    if (everyA !== 3) return;
+    every(() => {
+      log(`[every] fn-first ${everyB++}`);
+      if (everyB === 3) next();
+    }, '15ms', { max: 3 });
+  }, { max: 3 });
 }
 
 // ---------- Phase 3: debounce ----------
-function onDebounced(value) {
-  log(`[debounce] ${value}`);
-}
-
 function runDebouncePhase(next) {
-  const d = debounce('30ms', onDebounced);
+  const d = debounce('30ms', value => {
+    log(`[debounce] ${value}`);
+    next();
+  });
   d('A1');
   d('A2');
   d('A3');
-
-  // barrier: debounce window + slack
-  after('60ms', next);
 }
 
 // ---------- Phase 4: flow ----------
@@ -117,9 +83,6 @@ function flowEveryZeroAdvanced() {
 }
 function flowDone() {
   log('[flow] Done');
-
-  const ok = assertOutput(expectedLines);
-  process.exitCode = ok ? 0 : 1;
 }
 
 function runFlowPhase() {
@@ -141,4 +104,7 @@ function main() {
   });
 }
 
+// An incomplete flow can leave no timers alive and exit without calling flowDone.
+// Compare the whole transcript once timers drain, including any extra ticks.
+process.once('beforeExit', () => assert.deepEqual(outputLines, expectedLines));
 main();
